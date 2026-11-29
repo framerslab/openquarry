@@ -113,7 +113,7 @@ const inspect=()=>{
  }
  if(['/','/format/','/courses/'].includes(location.pathname)){
   const links=[...document.querySelectorAll('main .product-links a')]
-  if(links.map(a=>a.getAttribute('href')).join()!=='https://quarry.space,https://quarry.school')errors.push('the notes and course links are missing')
+  if(links.map(a=>a.getAttribute('href')).join()!=='https://quarry.space,https://quarry.school/courses/')errors.push('the notes and course links are missing')
   if(links.some(a=>Math.round(a.getBoundingClientRect().height)<44))errors.push('a notes or course link is under 44 px tall')
  }
  for(const k of document.querySelectorAll('.actions > a'))if(k.scrollWidth>k.clientWidth+1||k.getBoundingClientRect().height>56)errors.push('a key does not fit its label')

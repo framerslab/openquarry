@@ -37,6 +37,8 @@ examples/reading-a-map/                     a fabric
 
 The repository's tests validate every manifest and every thread of the example. They also check that each `slug` matches its file name, that no two threads share an `id`, that a lesson teaches every skill a thread requires and that every thread's subjects are in the catalogue ([test/example.test.ts](https://github.com/framerslab/openquarry/blob/master/test/example.test.ts)).
 
+For full lessons written for learners, read [Quarry School lessons](https://github.com/manicinc/quarry-school-lessons) on GitHub. Each course there is a weave of kind `course`, each unit a loom of kind `unit` and each lesson a thread. You may copy and change the files under CC BY 4.0 when you give credit.
+
 ## The course is a weave of kind `course`
 
 <!-- file: examples/reading-a-map/weaves/reading-a-map/weave.yaml -->
