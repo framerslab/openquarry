@@ -164,6 +164,12 @@ pre code{font-size:15px}
 .built{padding:8px 0 80px;border-top:1px solid var(--line)}
 .cards{list-style:none;padding:0;margin:24px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
 .cards li{margin:0}
+/* Whole rows at every width: the landing's four cards one, two or four across, the repository's card across the row under
+   them; About's three one or three across. */
+.built .cards,.cards-3{grid-template-columns:minmax(0,1fr)}
+@media(min-width:600px){.built .cards{grid-template-columns:repeat(2,minmax(0,1fr))}.built .cards li:last-child{grid-column:1/-1}}
+@media(min-width:760px){.cards-3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1040px){.built .cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .card{display:flex;flex-direction:column;gap:6px;height:100%;padding:22px;border:1px solid var(--edge);border-radius:14px;background:var(--panel);text-decoration:none}
 .card:hover{border-color:var(--accent);background:var(--wash)}
 .card-name{display:flex;align-items:center;gap:8px;font-size:21px;font-weight:700}
