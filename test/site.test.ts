@@ -251,7 +251,19 @@ describe('the public format site', () => {
       const pair = /<ul class="product-links"[^>]*>([\s\S]*?)<\/ul>/.exec(body)?.[1]
       expect(pair, `${path || 'landing hero'} has no notes and course CTA pair`).toBeDefined()
       expect(pair).toMatch(/href="https:\/\/quarry\.space">See notes in Quarry[\s\S]*?Quarry is a reader and editor for knowledge kept in the format\./)
-      expect(pair).toMatch(/href="https:\/\/quarry\.school">See courses in Quarry School[\s\S]*?In Quarry School, each free course is a weave of kind <code>course<\/code>\./)
+      expect(pair).toMatch(/href="https:\/\/quarry\.school\/courses\/">See courses in Quarry School[\s\S]*?In Quarry School, each free course is a weave of kind <code>course<\/code>\./)
+    }
+  })
+  it('points a course writer at real lessons in the format from the courses guide and the language-model guide', () => {
+    const lessons = 'https://github.com/manicinc/quarry-school-lessons'
+    const main = (path: string) => /<main id="main">([\s\S]*?)<\/main>/.exec(readFileSync(join(site, path, 'index.html'), 'utf8'))?.[1] ?? ''
+    // In the courses guide the pointer sits with the example, above the pair of product links.
+    const example = /<h2 id="the-example-course">The example course<\/h2>([\s\S]*?)<ul class="product-links"/.exec(main('courses'))?.[1] ?? ''
+    expect(example, 'the courses guide, under its example').toContain(`<a href="${lessons}">Quarry School lessons</a>`)
+    expect(example).toContain('CC BY 4.0')
+    expect(main('llm'), 'the language-model guide').toContain(`<a href="${lessons}">Quarry School lessons</a>`)
+    for (const doc of ['docs/courses.md', 'docs/language-models.md']) {
+      expect(readFileSync(join(root, doc), 'utf8'), doc).toContain(`[Quarry School lessons](${lessons})`)
     }
   })
   it('keeps version 1 names in compatibility material and checks a saved thread index in the package example', () => {

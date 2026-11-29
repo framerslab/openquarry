@@ -90,7 +90,7 @@ const menuIcon = `<svg class="ic" width="20" height="20" viewBox="0 0 24 24" ari
 const out = `<span class="out" aria-hidden="true">↗</span>`
 const productLinks = `<ul class="product-links" role="list" aria-label="OpenQuarry in use">
   <li><a href="${quarry}">See notes in Quarry ${out}</a><p>Quarry is a reader and editor for knowledge kept in the format.</p></li>
-  <li><a href="${school}">See courses in Quarry School ${out}</a><p>In Quarry School, each free course is a weave of kind <code>course</code>.</p></li>
+  <li><a href="${school}/courses/">See courses in Quarry School ${out}</a><p>In Quarry School, each free course is a weave of kind <code>course</code>.</p></li>
 </ul>`
 const chevron = (d) => `<svg class="ic" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
 // The GitHub key of the hero and the About page.

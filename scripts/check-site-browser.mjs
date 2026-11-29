@@ -113,7 +113,7 @@ const inspect=()=>{
  }
  if(['/','/format/','/courses/'].includes(location.pathname)){
   const links=[...document.querySelectorAll('main .product-links a')]
-  if(links.map(a=>a.getAttribute('href')).join()!=='https://quarry.space,https://quarry.school')errors.push('the notes and course links are missing')
+  if(links.map(a=>a.getAttribute('href')).join()!=='https://quarry.space,https://quarry.school/courses/')errors.push('the notes and course links are missing')
   if(links.some(a=>Math.round(a.getBoundingClientRect().height)<44))errors.push('a notes or course link is under 44 px tall')
  }
  for(const k of document.querySelectorAll('.actions > a'))if(k.scrollWidth>k.clientWidth+1||k.getBoundingClientRect().height>56)errors.push('a key does not fit its label')
@@ -155,6 +155,20 @@ const inspect=()=>{
 }
 try {
 await captureQa(browser, 'http://127.0.0.1:4173/', 'site-screenshots')
+// The pointer to real lessons: under the courses guide's example and in the language-model guide, as a reader meets it.
+for (const width of [390, 1440]) for (const colorScheme of ['light', 'dark']) {
+ const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme, reducedMotion: 'reduce' })
+ for (const name of ['courses', 'llm']) {
+  await page.goto(`http://127.0.0.1:4173/${name}/`)
+  await page.evaluate(() => document.fonts.ready)
+  const link = page.locator('main a[href="https://github.com/manicinc/quarry-school-lessons"]').first()
+  if (!(await link.count())) throw Error(`The ${name} guide has no link to the open lessons`)
+  await link.scrollIntoViewIfNeeded()
+  if (await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)) throw Error(`The ${name} guide scrolls sideways at ${width} px`)
+  await page.screenshot({ path: `site-screenshots/real-lessons-${name}-${width}-${colorScheme}.png`, animations: 'disabled' })
+ }
+ await page.close()
+}
 // The compatibility link on the package page opens the Format disclosure on arrival and on a fragment change.
 {
  const page=await browser.newPage({viewport:{width:390,height:900}})
