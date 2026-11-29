@@ -184,6 +184,9 @@ for(const width of [320,390,768,1024,1440]) for(const theme of ['light','dark'])
   const issues=await page.evaluate(inspect)
   // A failing page is captured before the check stops, so the screenshots artifact shows it.
   if(issues.length){await page.screenshot({path:`site-screenshots/failed-${width}-${theme}-${route.replace('/','')||'home'}.png`,fullPage:true,animations:'disabled'});throw Error(`${width} ${theme} ${route}: ${issues.join(', ')}`)}
+  // The card lists (who makes and who uses the format) fill whole rows: a card stands alone on a row only when it spans it.
+  const lone=await page.evaluate(()=>[...document.querySelectorAll('ul.cards')].flatMap(list=>{const row=list.getBoundingClientRect().width;const cards=[...list.children].map(li=>li.getBoundingClientRect());return cards.filter(r=>cards.filter(o=>Math.abs(o.top-r.top)<2).length===1&&r.width<row*0.9).map(()=>list.closest('section,main')?.querySelector('h2')?.textContent?.trim()||'a card list')}))
+  if(lone.length){await page.screenshot({path:`site-screenshots/failed-${width}-${theme}-${route.replace('/','')||'home'}-cards.png`,fullPage:true,animations:'disabled'});throw Error(`${width} ${theme} ${route}: a card alone on a row in ${lone.join(', ')}`)}
   if(!route)await page.screenshot({path:`site-screenshots/landing-${width}-${theme}.png`,fullPage:true,animations:'disabled'})
   // Every same-site link: root-relative, relative, and absolute ones on the canonical origin (the schema list writes
   // https://openquarry.dev/schema/v1/...), each requested from this build, never from the deployed host.
@@ -263,7 +266,7 @@ for(const width of [390,999,1000,1279,1280]) for(const theme of ['light','dark']
     await page.screenshot({path:`site-screenshots/live-page-${name}-${width}-${theme}.png`,animations:'disabled'})
    } catch(error){console.log(`The live ${route} could not be captured at ${width} ${theme}: ${error.message}`)}
   }
-  const parts=[['package/','.start','start'],['package/','.top','package-top'],['','.install','install'],['format/','p.start-link','format-link'],['package/','#command-line + p','command-line'],['format/','.product-links','format-product-links'],['courses/','.product-links','courses-product-links']]
+  const parts=[['package/','.start','start'],['package/','.top','package-top'],['','.install','install'],['format/','p.start-link','format-link'],['package/','#command-line + p','command-line'],['format/','.product-links','format-product-links'],['courses/','.product-links','courses-product-links'],['','.built','who-uses-it'],['about/','.cards','about-who-uses-it']]
   for(const [route,selector,name] of parts){
    await page.goto('http://127.0.0.1:4173/'+route);await page.evaluate(()=>document.fonts.ready)
    if(name==='package-top')await page.screenshot({path:`site-screenshots/${name}-${width}-${theme}.png`,animations:'disabled'})

@@ -223,6 +223,23 @@ describe('the public format site', () => {
     expect(about).toContain('AboutPage')
     expect(about).toContain('Who makes it')
   })
+  it('links the open lessons, written in OpenQuarry, where the site names who uses the format', () => {
+    const lessons = 'https://github.com/manicinc/quarry-school-lessons'
+    for (const path of ['', 'about']) {
+      const html = readFileSync(join(site, path, 'index.html'), 'utf8')
+      const cards = /<h2[^>]*>Who (?:makes OpenQuarry and who )?uses it<\/h2>[\s\S]*?<ul class="cards[^"]*">([\s\S]*?)<\/ul>/.exec(html)?.[1] ?? ''
+      expect(cards, `${path || 'landing'} who uses it`).toMatch(new RegExp(`<a class="card" href="${lessons}">[\\s\\S]*?Lessons written in OpenQuarry[\\s\\S]*?CC BY 4\\.0`))
+    }
+    for (const path of ['', 'format', 'courses', 'learning', 'package', 'about']) {
+      const html = readFileSync(join(site, path, 'index.html'), 'utf8')
+      const footer = /<footer class="foot">([\s\S]*?)<\/footer>/.exec(html)?.[1] ?? ''
+      expect(footer, `${path} footer`).toContain(`<a href="${lessons}">Quarry School lessons</a>`)
+      const menu = /<details class="menu">([\s\S]*?)<\/details>/.exec(html)?.[1] ?? ''
+      expect(menu, `${path} menu`).toContain(`<a href="${lessons}">Quarry School lessons`)
+    }
+    const readme = readFileSync(join(root, 'README.md'), 'utf8')
+    expect(readme).toContain(`[Quarry School lessons](${lessons})`)
+  })
   it('pairs the notes and course destinations in the landing hero, Format guide and course example', () => {
     for (const [path, region] of [
       ['', /<section class="hero">([\s\S]*?)<\/section>/],
