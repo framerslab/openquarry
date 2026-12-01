@@ -18,8 +18,8 @@ const frame = 'https://frame.dev'
 const school = 'https://quarry.school'
 const quarry = 'https://quarry.space'
 // Quarry School's open lessons: lessons written in OpenQuarry, under CC BY 4.0.
-const lessons = 'https://github.com/manicinc/quarry-school-lessons'
-const lessonsCard = `<li><a class="card" href="${lessons}"><span class="card-name">Quarry School lessons <span class="out" aria-hidden="true">↗</span></span><span class="card-url">manicinc/quarry-school-lessons</span><span>Lessons written in OpenQuarry: Quarry School's open lessons as Markdown files, under CC BY 4.0.</span></a></li>`
+const lessons = 'https://github.com/framerslab/quarry-school-lessons'
+const lessonsCard = `<li><a class="card" href="${lessons}"><span class="card-name">Quarry School lessons <span class="out" aria-hidden="true">↗</span></span><span class="card-url">framerslab/quarry-school-lessons</span><span>Lessons written in OpenQuarry: Quarry School's open lessons as Markdown files, under CC BY 4.0.</span></a></li>`
 export const routes = ['', 'format', 'courses', 'llm', 'schema', 'validate', 'spiral', 'learning', 'package', 'about']
 const labels = ['Home', 'Format', 'Courses', 'Language models', 'Schemas', 'Validate', 'Spiral curriculum', 'Learning science', 'Package', 'About']
 // The guides share one row of tabs under the header; "Docs" in the header leads to the first of them.

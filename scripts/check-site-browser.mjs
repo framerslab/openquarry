@@ -161,7 +161,7 @@ for (const width of [390, 1440]) for (const colorScheme of ['light', 'dark']) {
  for (const name of ['courses', 'llm']) {
   await page.goto(`http://127.0.0.1:4173/${name}/`)
   await page.evaluate(() => document.fonts.ready)
-  const link = page.locator('main a[href="https://github.com/manicinc/quarry-school-lessons"]').first()
+  const link = page.locator('main a[href="https://github.com/framerslab/quarry-school-lessons"]').first()
   if (!(await link.count())) throw Error(`The ${name} guide has no link to the open lessons`)
   await link.scrollIntoViewIfNeeded()
   if (await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)) throw Error(`The ${name} guide scrolls sideways at ${width} px`)

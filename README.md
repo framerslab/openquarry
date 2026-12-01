@@ -278,7 +278,7 @@ The library-only package ships the YAML sources under `schema/`, all JSON Schema
 - [Quarry](https://quarry.space), a reader and editor for knowledge kept in the format.
 
 - [Quarry School](https://quarry.school), a site of free courses, maps each course to a weave of kind `course`, each unit to a loom of kind `unit` and each lesson to a thread. None of its lessons is in this repository.
-- [Quarry School lessons](https://github.com/manicinc/quarry-school-lessons), lessons written in OpenQuarry: Quarry School's open lessons as Markdown files, which you may copy, change and share under CC BY 4.0.
+- [Quarry School lessons](https://github.com/framerslab/quarry-school-lessons), lessons written in OpenQuarry: Quarry School's open lessons as Markdown files, which you may copy, change and share under CC BY 4.0.
 - [Frame Codex](https://github.com/framerslab/codex), the corpus repository the schema files come from, keeps its weaves in this format.
 
 ## Version 1 fabrics
