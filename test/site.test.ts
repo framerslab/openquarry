@@ -224,7 +224,7 @@ describe('the public format site', () => {
     expect(about).toContain('Who makes it')
   })
   it('links the open lessons, written in OpenQuarry, where the site names who uses the format', () => {
-    const lessons = 'https://github.com/manicinc/quarry-school-lessons'
+    const lessons = 'https://github.com/framerslab/quarry-school-lessons'
     for (const path of ['', 'about']) {
       const html = readFileSync(join(site, path, 'index.html'), 'utf8')
       const cards = /<h2[^>]*>Who (?:makes OpenQuarry and who )?uses it<\/h2>[\s\S]*?<ul class="cards[^"]*">([\s\S]*?)<\/ul>/.exec(html)?.[1] ?? ''
@@ -255,7 +255,7 @@ describe('the public format site', () => {
     }
   })
   it('points a course writer at real lessons in the format from the courses guide and the language-model guide', () => {
-    const lessons = 'https://github.com/manicinc/quarry-school-lessons'
+    const lessons = 'https://github.com/framerslab/quarry-school-lessons'
     const main = (path: string) => /<main id="main">([\s\S]*?)<\/main>/.exec(readFileSync(join(site, path, 'index.html'), 'utf8'))?.[1] ?? ''
     // In the courses guide the pointer sits with the example, above the pair of product links.
     const example = /<h2 id="the-example-course">The example course<\/h2>([\s\S]*?)<ul class="product-links"/.exec(main('courses'))?.[1] ?? ''
