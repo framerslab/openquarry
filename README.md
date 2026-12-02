@@ -220,7 +220,7 @@ publishing:
   license: MIT
 ```
 
-The lesson teaches one skill, the map's scale, and assumes another, the map's symbols, which the lesson before it teaches. A reader can order a course's threads from those two lists.
+The lesson teaches one skill, the map's scale, and assumes another, the map's symbols, which the lesson before it teaches. A reader orders a course from links like these, with no list of positions to keep by hand: [Order a course from its links](docs/courses.md#order-a-course-from-its-links) gives the rule, the example course's order and code that derives it.
 
 `kind` is optional, and so is the catalogue. A fabric written for 0.2.0 validates unchanged unless a weave or a loom already used a key named `kind` for something other than a lowercase word. A reader built on 0.2.0 reads a course as a knowledge base. [Courses and lessons](docs/courses.md) shows every kind of file in the example, the catalogue's rules and the validator's error lines.
 
@@ -316,6 +316,10 @@ No. Both are threads: one Markdown file with frontmatter, checked by the same sc
 ### What does a course add to a knowledge base?
 
 Three things, each optional. `kind: course` on the weave and `kind: unit` on its looms tell a reader to show the weave as a course. `teaches` and `requires` on the threads say which skills each lesson teaches and assumes. The catalogue files courses under subjects and says which course builds on which.
+
+### How does a reader order the units and lessons of a course?
+
+From their links. A unit comes after each unit it `extends`, and a thread comes after the lessons that teach the skills it `requires` and after the thread it `follows`. Where the links leave a choice, the reader keeps the author's order, and a circle of links is an error to show the author. [Order a course from its links](docs/courses.md#order-a-course-from-its-links) has the rule, the example course's order and code that derives it.
 
 ### What does a product such as Quarry School add on top?
 

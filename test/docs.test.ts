@@ -55,6 +55,40 @@ describe('the docs', () => {
     expect([...refused.errors].sort()).toEqual(lines.trimEnd().split('\n').sort())
   })
 
+  it('give ordering code that orders the example course as the courses guide shows, and refuses a circle', () => {
+    const guide = 'docs/courses.md'
+    const code = marked(guide, 'run').filter((block) => block.value === 'order-course')[0].text
+    type Order = { units: string[]; threads: string[] }
+    const orderCourse = new Function(`${code}\nreturn orderCourse`)() as (units: unknown[], threads: unknown[]) => Order
+    const course = ['examples', 'reading-a-map', 'weaves', 'reading-a-map']
+    const units = readdirSync(join(root, ...course), { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name)
+      .sort()
+      .map((slug) => ({ slug, loom: yaml.load(read(...course, slug, 'loom.yaml')) }))
+    const threads = units.flatMap(({ slug }) =>
+      readdirSync(join(root, ...course, slug))
+        .filter((file) => file.endsWith('.md'))
+        .sort()
+        .map((file) => ({ unit: slug, data: yaml.load(frontmatter(read(...course, slug, file))) })),
+    )
+    // Sorted by folder name the second unit comes first, so the order below is the links' work.
+    expect(units.map(({ slug }) => slug)).toEqual(['finding-your-way', 'the-map'])
+    const shown = marked(guide, 'order').filter((block) => block.value === 'examples/reading-a-map')[0].text.trimEnd().split('\n')
+    const expected: Order = { units: [], threads: [] }
+    for (const line of shown) {
+      if (line.startsWith(' ')) expected.threads.push(`${expected.units.at(-1)}/${line.trim()}`)
+      else expected.units.push(line)
+    }
+    expect(expected.threads).toHaveLength(threads.length)
+    expect(orderCourse(units, threads)).toEqual(expected)
+    const circle = [
+      { slug: 'a', loom: { relationships: [{ targetSlug: 'b', type: 'extends' }] } },
+      { slug: 'b', loom: { relationships: [{ targetSlug: 'a', type: 'extends' }] } },
+    ]
+    expect(() => orderCourse(circle, [])).toThrow('a circle of links blocks a, b')
+  })
+
   it('name every validator and schema the package exports, and every schema file it serves', () => {
     const readme = read('README.md')
     for (const name of Object.keys(openquarry)) expect(readme.includes(`\`${name}\``), name).toBe(true)
