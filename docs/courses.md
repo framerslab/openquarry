@@ -151,9 +151,110 @@ Below the frontmatter, the lesson is plain Markdown.
 | `plan-a-route` | `exercise` | | `map-scale`, `orient-map` |
 | `check-your-map-reading` | `assessment` | | `map-symbols`, `map-scale`, `orient-map` |
 
-Order the threads from these lists: each thread goes after the lessons that teach what it requires.
+The schema accepts any string as a skill id and never looks for the lesson that teaches a required skill. The example's test checks that some lesson of the course teaches each required skill.
 
-The schema accepts any string as a skill id and never looks for the lesson that teaches a required skill. The example's test checks that some lesson of the course teaches each required skill. If your app orders lessons by skill, your build also checks that the teaching lesson comes first.
+## Order a course from its links
+
+A course's files hold no list of positions. A reader derives the order from the links the files already carry, so a unit or a lesson added later takes its place without anyone editing a list.
+
+| What is ordered | It comes after | The link | File |
+|---|---|---|---|
+| a course in a catalogue | each course its entry `requires` | `requires` | `catalogue.yaml` |
+| a unit in a course | each unit it `extends`, and each unit with a lesson that teaches a skill one of its threads requires | `relationships` of type `extends`, and the threads' `requires` | `loom.yaml`, the threads' frontmatter |
+| a thread in a course | each lesson that teaches a skill it `requires`, and each thread it names in a link of type `follows` or `prerequisite` | `requires`, `relationships` | the thread's frontmatter |
+
+The rule is the same at every level:
+
+1. Place each item after every item it builds on.
+2. When more than one item may come next, keep the author's order, the order your app lists the items in before it reads the links: the file order, or the order a loom's `ordering` names. Nothing moves unless a link moves it, so the same files always give the same order.
+3. When the links make a circle, no order exists. Stop, name the items, and let the author change a link.
+
+### The example course's order
+
+Sorted by folder name, the unit Finding your way comes before The map. Its `extends` link puts The map first. Inside the units, the skills and the `follows` links give this order:
+
+<!-- order: examples/reading-a-map -->
+```text
+the-map
+  what-a-map-shows
+  scale-and-distance
+  measure-a-walk
+finding-your-way
+  orient-the-map
+  plan-a-route
+  check-your-map-reading
+```
+
+Orient the map has no `follows` link, as the first thread of its unit. It requires `map-symbols`, which What a map shows teaches in the first unit, so it can only come after that lesson.
+
+### Code that derives the order
+
+`orderByLinks` places each item after the items it builds on, keeps the given order everywhere else and throws on a circle. `orderCourse` takes a course's units and threads as your app parses them: each unit as `{ slug, loom }` and each thread as `{ unit, data }`, where `data` is the thread's frontmatter. It returns the order of the units, then of the threads as `unit/slug`. The code is plain JavaScript and runs in Node and in a browser. The repository's tests run it on the example course and check the order above.
+
+<!-- run: order-course -->
+```js
+function orderByLinks(items, key, after) {
+  const order = []
+  const placed = new Set()
+  const listed = new Set(items.map(key))
+  while (order.length < items.length) {
+    const next = items.find((item) => !placed.has(key(item)) && after(item).every((k) => placed.has(k) || !listed.has(k)))
+    if (!next) {
+      const left = items.map(key).filter((k) => !placed.has(k))
+      throw new Error(`a circle of links blocks ${left.join(', ')}`)
+    }
+    order.push(next)
+    placed.add(key(next))
+  }
+  return order
+}
+
+function orderCourse(units, threads) {
+  const id = (thread) => `${thread.unit}/${thread.data.slug}`
+  // The lessons that teach each skill. Exercises and assessments teach nothing in this count.
+  const teachers = new Map()
+  for (const thread of threads) {
+    if (thread.data.contentType !== 'lesson') continue
+    for (const skill of thread.data.teaches ?? []) teachers.set(skill, [...(teachers.get(skill) ?? []), thread])
+  }
+  const taughtBy = (thread) =>
+    (thread.data.requires ?? []).flatMap((skill) => teachers.get(skill) ?? []).filter((lesson) => lesson !== thread)
+  // Typed links in a list, or the grouped form, whose `prerequisites` count as links of type `prerequisite`.
+  const links = (relationships, types) =>
+    Array.isArray(relationships)
+      ? relationships.filter((link) => types.includes(link.type)).map((link) => link.targetSlug ?? link.target)
+      : types.includes('prerequisite') ? (relationships?.prerequisites ?? []) : []
+  const unitOrder = orderByLinks(units, (unit) => unit.slug, (unit) => [
+    ...links(unit.loom.relationships, ['extends']),
+    ...threads
+      .filter((thread) => thread.unit === unit.slug)
+      .flatMap(taughtBy)
+      .map((lesson) => lesson.unit)
+      .filter((slug) => slug !== unit.slug),
+  ])
+  const listed = unitOrder.flatMap((unit) => threads.filter((thread) => thread.unit === unit.slug))
+  const threadOrder = orderByLinks(listed, id, (thread) => [
+    ...links(thread.data.relationships, ['follows', 'prerequisite']).map((target) =>
+      target.includes('/') ? target : `${thread.unit}/${target}`,
+    ),
+    ...taughtBy(thread).map(id),
+  ])
+  return { units: unitOrder.map((unit) => unit.slug), threads: threadOrder.map(id) }
+}
+```
+
+A link to an item outside the list, such as a lesson in a course this one builds on, sets no order here. The catalogue orders the courses.
+
+### Good practice
+
+- **Link what a lesson uses.** `requires` names each skill a thread uses, and `extends` names the unit whose ideas a unit builds on. A link added only to push a lesson later breaks when the lessons change. List the lesson where you want it instead: the author's order decides wherever the links leave a choice.
+- **Teach each skill id in one lesson.** A thread that requires a skill comes after every lesson that teaches it. When a later lesson takes a skill further, give it a new id, such as `map-scale-ratios`, and let it require the first.
+- **Link a lesson to the lesson before it with `follows`.** `follows` keeps the author's sequence inside a unit where no skill sets one, as Scale and distance does after What a map shows.
+- **Keep slugs and skill ids stable.** A link to a renamed slug or id points at nothing. Check that every link resolves: the example's tests check that a lesson teaches each skill a thread requires.
+- **Derive the order in your build and check it.** Fail the build on a circle. If your app also keeps a published list of units or lessons, fail the build when that list differs from the derived order, so the two never drift.
+- **Show learners the links.** The same links can say what a lesson builds on and where a skill comes back, as [the spiral curriculum guide](https://openquarry.dev/spiral/) shows.
+
+`validateCatalogue` refuses a circle of `requires` links between courses. No validator checks the order of units or threads, because the schemas see one file at a time. Your build does that check, and the code above throws on a circle.
 
 ## The catalogue
 
