@@ -169,7 +169,7 @@ The rule is the same at every level:
 2. When more than one item may come next, keep the author's order, the order your app lists the items in before it reads the links: the file order, or the order a loom's `ordering` names. Nothing moves unless a link moves it, so the same files always give the same order.
 3. When the links make a circle, no order exists. Stop, name the items, and let the author change a link.
 
-### The example course's order
+### The order of the example course
 
 Sorted by folder name, the unit Finding your way comes before The map. Its `extends` link puts The map first. Inside the units, the skills and the `follows` links give this order:
 
