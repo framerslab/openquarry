@@ -223,22 +223,22 @@ describe('the public format site', () => {
     expect(about).toContain('AboutPage')
     expect(about).toContain('Who makes it')
   })
-  it('links the open lessons, written in OpenQuarry, where the site names who uses the format', () => {
-    const lessons = 'https://github.com/framerslab/quarry-school-lessons'
+  it('links the open courses, written in OpenQuarry, where the site names who uses the format', () => {
+    const lessons = 'https://github.com/framerslab/quarry-courses'
     for (const path of ['', 'about']) {
       const html = readFileSync(join(site, path, 'index.html'), 'utf8')
       const cards = /<h2[^>]*>Who (?:makes OpenQuarry and who )?uses it<\/h2>[\s\S]*?<ul class="cards[^"]*">([\s\S]*?)<\/ul>/.exec(html)?.[1] ?? ''
-      expect(cards, `${path || 'landing'} who uses it`).toMatch(new RegExp(`<a class="card" href="${lessons}">[\\s\\S]*?Lessons written in OpenQuarry[\\s\\S]*?CC BY 4\\.0`))
+      expect(cards, `${path || 'landing'} who uses it`).toMatch(new RegExp(`<a class="card" href="${lessons}">[\\s\\S]*?courses as OpenQuarry Markdown[\\s\\S]*?CC BY 4\\.0`))
     }
     for (const path of ['', 'format', 'courses', 'learning', 'package', 'about']) {
       const html = readFileSync(join(site, path, 'index.html'), 'utf8')
       const footer = /<footer class="foot">([\s\S]*?)<\/footer>/.exec(html)?.[1] ?? ''
-      expect(footer, `${path} footer`).toContain(`<a href="${lessons}">Quarry School lessons</a>`)
+      expect(footer, `${path} footer`).toContain(`<a href="${lessons}">Quarry School courses</a>`)
       const menu = /<details class="menu">([\s\S]*?)<\/details>/.exec(html)?.[1] ?? ''
-      expect(menu, `${path} menu`).toContain(`<a href="${lessons}">Quarry School lessons`)
+      expect(menu, `${path} menu`).toContain(`<a href="${lessons}">Quarry School courses`)
     }
     const readme = readFileSync(join(root, 'README.md'), 'utf8')
-    expect(readme).toContain(`[Quarry School lessons](${lessons})`)
+    expect(readme).toContain(`[Quarry School courses](${lessons})`)
   })
   it('pairs the notes and course destinations in the landing hero, Format guide and course example', () => {
     for (const [path, region] of [
@@ -255,15 +255,15 @@ describe('the public format site', () => {
     }
   })
   it('points a course writer at real lessons in the format from the courses guide and the language-model guide', () => {
-    const lessons = 'https://github.com/framerslab/quarry-school-lessons'
+    const lessons = 'https://github.com/framerslab/quarry-courses'
     const main = (path: string) => /<main id="main">([\s\S]*?)<\/main>/.exec(readFileSync(join(site, path, 'index.html'), 'utf8'))?.[1] ?? ''
     // In the courses guide the pointer sits with the example, above the pair of product links.
     const example = /<h2 id="the-example-course">The example course<\/h2>([\s\S]*?)<ul class="product-links"/.exec(main('courses'))?.[1] ?? ''
-    expect(example, 'the courses guide, under its example').toContain(`<a href="${lessons}">Quarry School lessons</a>`)
+    expect(example, 'the courses guide, under its example').toContain(`<a href="${lessons}">Quarry School courses</a>`)
     expect(example).toContain('CC BY 4.0')
-    expect(main('llm'), 'the language-model guide').toContain(`<a href="${lessons}">Quarry School lessons</a>`)
+    expect(main('llm'), 'the language-model guide').toContain(`<a href="${lessons}">Quarry School courses</a>`)
     for (const doc of ['docs/courses.md', 'docs/language-models.md']) {
-      expect(readFileSync(join(root, doc), 'utf8'), doc).toContain(`[Quarry School lessons](${lessons})`)
+      expect(readFileSync(join(root, doc), 'utf8'), doc).toContain(`[Quarry School courses](${lessons})`)
     }
   })
   it('keeps version 1 names in compatibility material and checks a saved thread index in the package example', () => {

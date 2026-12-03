@@ -146,7 +146,7 @@ Ask for one file at a time, and check each one with the validator for its kind.
 | a thread for each lesson, exercise and assessment | the prompt above, with its `contentType` | `validateThreadFrontmatter` |
 | `catalogue.yaml` | the subjects, and one entry for the course | `validateCatalogue` |
 
-Plan the skills first. Ask the model for the list of skill ids and the lesson that teaches each, read the list yourself, then ask for each lesson with its ids fixed in the prompt. [The example course](../examples/reading-a-map) is small enough to put in a prompt as a pattern to follow, and [the courses guide](courses.md) explains each of its files. To see lessons that multiple AI models wrote and checked, read [Quarry School lessons](https://github.com/framerslab/quarry-school-lessons) on GitHub.
+Plan the skills first. Ask the model for the list of skill ids and the lesson that teaches each, read the list yourself, then ask for each lesson with its ids fixed in the prompt. [The example course](../examples/reading-a-map) is small enough to put in a prompt as a pattern to follow, and [the courses guide](courses.md) explains each of its files. To see lessons that multiple AI models wrote and checked, read [Quarry School courses](https://github.com/framerslab/quarry-courses) on GitHub.
 
 ## What the validator leaves to you
 

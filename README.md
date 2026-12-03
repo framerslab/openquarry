@@ -278,8 +278,8 @@ The library-only package ships the YAML sources under `schema/`, all JSON Schema
 - [Quarry](https://quarry.space), a reader and editor for knowledge kept in the format.
 
 - [Quarry School](https://quarry.school), a site of free courses, maps each course to a weave of kind `course`, each unit to a loom of kind `unit` and each lesson to a thread. None of its lessons is in this repository.
-- [Quarry School lessons](https://github.com/framerslab/quarry-school-lessons), lessons written in OpenQuarry: Quarry School's open lessons as Markdown files, which you may copy, change and share under CC BY 4.0.
-- [Frame Codex](https://github.com/framerslab/codex), the corpus repository the schema files come from, keeps its weaves in this format.
+- [Quarry School courses](https://github.com/framerslab/quarry-courses), the same courses as Markdown files, which you may copy, change and share under CC BY 4.0.
+- [Quarry Codex](https://github.com/framerslab/codex), short distilled notes kept in the format. OpenQuarry's schema files are copied from the Codex repository's `schema/` folder.
 
 ## Version 1 fabrics
 
@@ -339,7 +339,7 @@ From the command line, the `openquarry` package's `check` command validates ever
 
 ### Where are the schemas?
 
-In this package under `schema/`, as YAML. At `https://openquarry.dev/schema/v1/`, as JSON with a `$id` and as the same YAML. Their source is `schema/` in the Frame Codex corpus repository, and `schema/SOURCE.json` records the commit and each file's SHA-256.
+In this package under `schema/`, as YAML. At `https://openquarry.dev/schema/v1/`, as JSON with a `$id` and as the same YAML. Their source is `schema/` in the Quarry Codex repository, and `schema/SOURCE.json` records the commit and each file's SHA-256.
 
 ### What changed in 0.3.0, and does a 0.2.0 reader still read my files?
 
