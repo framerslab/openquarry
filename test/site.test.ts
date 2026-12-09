@@ -427,7 +427,7 @@ describe('the public format site', () => {
       expect(footer, `${path} footer`).toContain('<a href="https://github.com/framerslab/openquarry/blob/master/CHANGELOG.md">Changelog</a>')
       expect(footer, `${path} footer`).toContain('<a href="https://quarry.school">Quarry School</a>')
       expect(footer, `${path} footer`).toContain('<a href="https://github.com/framerslab/codex">Quarry Codex</a>')
-      expect(footer, `${path} footer`).toContain('<a href="https://quarry.space">Quarry Space (Q2 2027)</a>')
+      expect(footer, `${path} footer`).toContain('<a href="https://quarry.space">Quarry Space (Coming Soon — Q2 2027)</a>')
     }
   })
 
