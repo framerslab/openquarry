@@ -16,13 +16,13 @@ const commandNpm = 'https://www.npmjs.com/package/openquarry'
 const origin = 'https://openquarry.dev'
 const frame = 'https://frame.dev'
 const school = 'https://quarry.school'
-const codex = 'https://frame.dev/codex/'
+const codex = 'https://github.com/framerslab/codex'
 const codexRepo = 'https://github.com/framerslab/codex'
 const quarry = 'https://quarry.space'
 // Quarry School's courses, written in OpenQuarry, under CC BY 4.0.
 const lessons = 'https://github.com/framerslab/quarry-courses'
 const lessonsCard = `<li><a class="card" href="${lessons}"><span class="card-name">Quarry School courses <span class="out" aria-hidden="true">↗</span></span><span class="card-url">framerslab/quarry-courses</span><span>Quarry School's courses as OpenQuarry Markdown, under CC BY 4.0.</span></a></li>`
-const codexCard = `<li><a class="card" href="${codex}"><span class="card-name">Quarry Codex <span class="out" aria-hidden="true">↗</span></span><span class="card-url">frame.dev/codex</span><span>1-to-1 simple editions and a linked knowledge graph synced from Quarry School on release.</span></a></li>`
+const codexCard = `<li><a class="card" href="${codex}"><span class="card-name">Quarry Codex <span class="out" aria-hidden="true">↗</span></span><span class="card-url">framerslab/codex</span><span>1-to-1 simple editions and a linked knowledge graph synced from Quarry School on release.</span></a></li>`
 export const routes = ['', 'format', 'courses', 'llm', 'schema', 'validate', 'spiral', 'learning', 'package', 'about']
 const labels = ['Home', 'Format', 'Courses', 'Language models', 'Schemas', 'Validate', 'Spiral curriculum', 'Learning science', 'Package', 'About']
 // The guides share one row of tabs under the header; "Docs" in the header leads to the first of them.
