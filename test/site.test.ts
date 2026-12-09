@@ -210,7 +210,7 @@ describe('the public format site', () => {
   it('carries the mark, the GitHub key, who makes it and who uses it on every page', () => {
     for (const path of ['', 'format', 'courses', 'llm', 'schema', 'validate', 'spiral', 'learning', 'package', 'about']) {
       const html = readFileSync(join(site, path, 'index.html'), 'utf8')
-      for (const link of ['https://github.com/framerslab/openquarry', 'https://frame.dev', 'https://quarry.school', 'https://quarry.space']) {
+      for (const link of ['https://github.com/framerslab/openquarry', 'https://frame.dev', 'https://quarry.school', 'https://frame.dev/codex/', 'https://quarry.space']) {
         expect(html, `${path} links ${link}`).toContain(`href="${link}"`)
       }
       expect(html).toContain('<link rel="icon" href="/icon.svg" type="image/svg+xml">')
@@ -249,9 +249,10 @@ describe('the public format site', () => {
       const html = readFileSync(join(site, path, 'index.html'), 'utf8')
       const body = region.exec(html)?.[1] ?? ''
       const pair = /<ul class="product-links"[^>]*>([\s\S]*?)<\/ul>/.exec(body)?.[1]
-      expect(pair, `${path || 'landing hero'} has no notes and course CTA pair`).toBeDefined()
-      expect(pair).toMatch(/href="https:\/\/quarry\.space">See notes in Quarry[\s\S]*?Quarry is a reader and editor for knowledge kept in the format\./)
-      expect(pair).toMatch(/href="https:\/\/quarry\.school\/courses\/">See courses in Quarry School[\s\S]*?In Quarry School, each free course is a weave of kind <code>course<\/code>\./)
+      expect(pair, `${path || 'landing hero'} has no ecosystem CTA links`).toBeDefined()
+      expect(pair).toMatch(/href="https:\/\/quarry\.school\/courses\/">Study courses in Quarry School[\s\S]*?In Quarry School, each free course is a weave of kind <code>course<\/code>\./)
+      expect(pair).toMatch(/href="https:\/\/frame\.dev\/codex\/">Browse notes in Quarry Codex[\s\S]*?Quarry Codex mirrors Quarry School 1-to-1/)
+      expect(pair).toMatch(/href="https:\/\/quarry\.space">Quarry Space \(Coming Soon — Q2 2027\)[\s\S]*?offline-first reader and editor for knowledge kept in the format\./)
     }
   })
   it('points a course writer at real lessons in the format from the courses guide and the language-model guide', () => {
@@ -425,6 +426,8 @@ describe('the public format site', () => {
       expect(footer, `${path} footer`).toContain('<a href="https://frame.dev/blog/">Blog</a>')
       expect(footer, `${path} footer`).toContain('<a href="https://github.com/framerslab/openquarry/blob/master/CHANGELOG.md">Changelog</a>')
       expect(footer, `${path} footer`).toContain('<a href="https://quarry.school">Quarry School</a>')
+      expect(footer, `${path} footer`).toContain('<a href="https://frame.dev/codex/">Quarry Codex</a>')
+      expect(footer, `${path} footer`).toContain('<a href="https://quarry.space">Quarry Space (Q2 2027)</a>')
     }
   })
 
@@ -433,7 +436,7 @@ describe('the public format site', () => {
       const html = readFileSync(join(site, path, 'index.html'), 'utf8')
       const menu = /<details class="menu">([\s\S]*?)<\/details>/.exec(html)?.[1] ?? ''
       expect(menu).toContain('<summary class="menu-key" aria-label="Menu">')
-      for (const href of ['/format/', '/learning/', '/schema/', '/about/', 'https://quarry.school', 'https://quarry.space', 'https://frame.dev', 'https://github.com/framerslab/openquarry']) {
+      for (const href of ['/format/', '/learning/', '/schema/', '/about/', 'https://quarry.school', 'https://frame.dev/codex/', 'https://quarry.space', 'https://frame.dev', 'https://github.com/framerslab/openquarry']) {
         expect(menu, `${path} menu links ${href}`).toContain(`<a href="${href}"`)
       }
       // The look switch is in the menu too: the narrowest phones have no room for it in the row.

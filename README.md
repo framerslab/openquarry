@@ -1,6 +1,6 @@
 # OpenQuarry
 
-**The open format for notes and courses in plain Markdown files. Site and docs: [openquarry.dev](https://openquarry.dev/).** Made by [Frame](https://frame.dev) and used by [Quarry School](https://quarry.school) and [Quarry](https://quarry.space).
+**The open format for notes and courses in plain Markdown files. Site and docs: [openquarry.dev](https://openquarry.dev/).** Made by [Frame](https://frame.dev) and used by [Quarry School](https://quarry.school), [Quarry Codex](https://frame.dev/codex/), and [Quarry Space](https://quarry.space) (Coming Soon — Q2 2027).
 
 [![npm](https://img.shields.io/npm/v/openquarry)](https://www.npmjs.com/package/openquarry) [![CI](https://github.com/framerslab/openquarry/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/framerslab/openquarry/actions/workflows/ci.yml?query=branch%3Amaster) [![License: MIT](https://img.shields.io/github/license/framerslab/openquarry)](LICENSE) [![Site: openquarry.dev](https://img.shields.io/badge/site-openquarry.dev-103822)](https://openquarry.dev/)
 
@@ -275,11 +275,12 @@ The library-only package ships the YAML sources under `schema/`, all JSON Schema
 
 ## Who uses it
 
-- [Quarry](https://quarry.space), a reader and editor for knowledge kept in the format.
-
-- [Quarry School](https://quarry.school), a site of free courses, maps each course to a weave of kind `course`, each unit to a loom of kind `unit` and each lesson to a thread. None of its lessons is in this repository.
-- [Quarry School courses](https://github.com/framerslab/quarry-courses), the same courses as Markdown files, which you may copy, change and share under CC BY 4.0.
-- [Quarry Codex](https://github.com/framerslab/codex), short distilled notes kept in the format. OpenQuarry's schema files are copied from the Codex repository's `schema/` folder.
+| Product | Destination | Role | Status |
+|---|---|---|---|
+| **Quarry School** | [quarry.school](https://quarry.school) | Free interactive courses; each course is a weave of kind `course`, each unit a loom of kind `unit`, each lesson a thread | Live |
+| **Quarry Codex** | [frame.dev/codex](https://frame.dev/codex/) · [framerslab/codex](https://github.com/framerslab/codex) | 1-to-1 distilled Simple Editions and linked course/lesson knowledge graph synced from Quarry School on release. OpenQuarry's schema files are copied from `framerslab/codex/schema/`. | Live |
+| **Quarry School courses** | [Quarry School courses](https://github.com/framerslab/quarry-courses) | Full CC BY 4.0 OpenQuarry Markdown source for Quarry School's courses | Live |
+| **Quarry Space** | [quarry.space](https://quarry.space) | Offline-first reader and editor for knowledge kept in the OpenQuarry format | **Coming Soon — Q2 2027** |
 
 ## Version 1 fabrics
 
