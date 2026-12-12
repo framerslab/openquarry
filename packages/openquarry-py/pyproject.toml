@@ -1,0 +1,76 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "openquarry"
+version = "0.1.0"
+description = "The OpenQuarry format for Markdown knowledge bases and courses: JSON Schema validators, frontmatter parser, and CLI."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [
+  { name = "Framers Lab, Inc.", email = "team@quarry.school" },
+]
+keywords = [
+  "openquarry",
+  "quarry",
+  "markdown",
+  "frontmatter",
+  "json-schema",
+  "knowledge-base",
+  "notes",
+  "course",
+  "lesson",
+  "validator",
+  "cli",
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Education",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Documentation",
+  "Topic :: Education",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+  "Topic :: Text Processing :: Markup :: Markdown",
+  "Typing :: Typed",
+]
+dependencies = [
+  "jsonschema>=4.20,<5",
+  "PyYAML>=6.0,<7",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+]
+
+[project.scripts]
+openquarry = "openquarry.cli:main"
+
+[project.urls]
+Homepage = "https://openquarry.dev"
+Documentation = "https://openquarry.dev"
+Repository = "https://github.com/framerslab/openquarry"
+Issues = "https://github.com/framerslab/openquarry/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/openquarry"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "/src",
+  "/tests",
+  "/README.md",
+  "/LICENSE",
+  "/pyproject.toml",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
