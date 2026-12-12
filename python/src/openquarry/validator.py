@@ -47,7 +47,8 @@ class ValidationIssue:
     schema_path: str = ""
 
     def __str__(self) -> str:
-        return f"{self.path} {self.message}"
+        prefix = self.path if self.path else "/"
+        return f"{prefix} {self.message}"
 
 
 @dataclass
@@ -115,7 +116,7 @@ def _validator_for(schema_name: str) -> Draft202012Validator:
 
 def _format_pointer(parts: Any) -> str:
     items = [str(p).replace("~", "~0").replace("/", "~1") for p in parts]
-    return "/" + "/".join(items) if items else "/"
+    return "/" + "/".join(items) if items else ""
 
 
 def _find_cycles(links: dict[str, list[str]]) -> list[list[str]]:

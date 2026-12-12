@@ -20,12 +20,16 @@ _MAX_NORMALIZE_NODES = 100_000
 class _YAML12SafeLoader(yaml.SafeLoader):
     """YAML SafeLoader using YAML 1.2 boolean rules (only true/false, not on/off/yes/no)."""
 
+    # Copy parent resolver table so yaml.SafeLoader is never mutated.
+    yaml_implicit_resolvers = {
+        ch: [
+            (tag, regexp)
+            for tag, regexp in resolvers
+            if tag != "tag:yaml.org,2002:bool"
+        ]
+        for ch, resolvers in yaml.SafeLoader.yaml_implicit_resolvers.items()
+    }
 
-# Remove YAML 1.1 bool implicit resolvers (yes/no/on/off) and replace with YAML 1.2 true/false.
-for _ch, _resolvers in list(_YAML12SafeLoader.yaml_implicit_resolvers.items()):
-    _YAML12SafeLoader.yaml_implicit_resolvers[_ch] = [
-        (tag, regexp) for tag, regexp in _resolvers if tag != "tag:yaml.org,2002:bool"
-    ]
 
 _YAML12SafeLoader.add_implicit_resolver(
     "tag:yaml.org,2002:bool",

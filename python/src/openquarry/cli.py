@@ -133,7 +133,8 @@ def _cmd_init(target: Path, kind: str, force: bool) -> int:
     target.mkdir(parents=True, exist_ok=True)
     root_resolved = target.resolve()
 
-    created: list[str] = []
+    # Pre-check all starter paths for symlink escapes or non-directory ancestor conflicts before writing.
+    planned: list[tuple[str, Path, str]] = []
     for rel_path, content in files.items():
         full_path = root_resolved / rel_path
         try:
@@ -141,18 +142,39 @@ def _cmd_init(target: Path, kind: str, force: bool) -> int:
         except ValueError as exc:
             print(f"openquarry init: {exc}", file=sys.stderr)
             return 1
+        ancestor = full_path.parent
+        while ancestor != root_resolved:
+            if ancestor.exists() and not ancestor.is_dir():
+                print(
+                    f"openquarry init: cannot create {rel_path}: {ancestor} exists and is not a directory",
+                    file=sys.stderr,
+                )
+                return 1
+            ancestor = ancestor.parent
+        planned.append((rel_path, full_path, content))
 
-        full_path.parent.mkdir(parents=True, exist_ok=True)
-        flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
-        if hasattr(os, "O_NOFOLLOW"):
-            flags |= os.O_NOFOLLOW
+    created: list[str] = []
+    for rel_path, full_path, content in planned:
         try:
-            fd = os.open(full_path, flags, 0o644)
-        except FileExistsError:
-            continue
-        with os.fdopen(fd, "w", encoding="utf-8") as fh:
-            fh.write(content)
-        created.append(rel_path)
+            full_path.parent.mkdir(parents=True, exist_ok=True)
+            flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
+            if hasattr(os, "O_NOFOLLOW"):
+                flags |= os.O_NOFOLLOW
+            try:
+                fd = os.open(full_path, flags, 0o644)
+            except FileExistsError:
+                continue
+            with os.fdopen(fd, "w", encoding="utf-8") as fh:
+                fh.write(content)
+            created.append(rel_path)
+        except OSError as exc:
+            print(f"openquarry init: failed writing {rel_path}: {exc}", file=sys.stderr)
+            if created:
+                print(
+                    f"openquarry init: already created {', '.join(created)} (re-run with --force after resolving)",
+                    file=sys.stderr,
+                )
+            return 1
 
     for rel_path in created:
         print(f"created {rel_path}")
