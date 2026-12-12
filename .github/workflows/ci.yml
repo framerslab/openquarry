@@ -158,6 +158,40 @@ jobs:
           path: site-screenshots/
           if-no-files-found: ignore
 
+  python:
+    name: Python package (openquarry)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install package, test, and build tools
+        run: python -m pip install --upgrade pip && pip install -e "./python[dev]" build twine
+
+      - name: Run pytest
+        run: pytest python/tests
+
+      - name: Build sdist and wheel
+        run: python -m build python
+
+      - name: Check distributions with twine
+        run: twine check python/dist/*
+
+      - name: Verify wheel CLI entrypoint
+        run: |
+          python -m venv "$RUNNER_TEMP/oq-wheel-check"
+          "$RUNNER_TEMP/oq-wheel-check/bin/pip" install python/dist/*.whl
+          "$RUNNER_TEMP/oq-wheel-check/bin/openquarry" version
+          "$RUNNER_TEMP/oq-wheel-check/bin/openquarry" schemas
+          "$RUNNER_TEMP/oq-wheel-check/bin/openquarry" init "$RUNNER_TEMP/oq-smoke" --kind course
+          "$RUNNER_TEMP/oq-wheel-check/bin/openquarry" check "$RUNNER_TEMP/oq-smoke"
+
   # Every green push to master goes live: the site artifact this run built is uploaded to the Cloudflare Pages project
   # behind openquarry.dev (openquarry-schema), then the host is read until it serves this commit. A run dispatched on
   # master deploys too (the release workflow starts one after a library release, so index.json follows npm);
