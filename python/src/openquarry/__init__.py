@@ -2,7 +2,12 @@
 
 from __future__ import annotations
 
-__version__ = "0.1.0"
+from importlib import metadata
+
+try:
+    __version__ = metadata.version("openquarry")
+except metadata.PackageNotFoundError:
+    __version__ = "0.1.0"
 
 from .parser import ParsedMarkdown, parse_markdown
 from .schemas import list_schemas, load_schema

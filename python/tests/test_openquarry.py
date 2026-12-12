@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-import json
+import os
 from pathlib import Path
 
 import pytest
@@ -19,7 +19,7 @@ from openquarry import (
 )
 from openquarry.cli import main
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
+REPO_ROOT = Path(__file__).resolve().parents[2]
 REPO_SCHEMA_DIR = REPO_ROOT / "schema"
 
 
@@ -44,12 +44,12 @@ def test_load_schema_returns_copy_and_rejects_unknown() -> None:
         load_schema("does-not-exist")
 
 
-def test_parse_markdown_with_frontmatter_and_body() -> None:
+def test_parse_markdown_with_frontmatter_and_yaml12_booleans() -> None:
     doc = (
         "\ufeff---\r\n"
         "id: 762b7f49-4399-427c-8e95-04803b68731e\r\n"
         "slug: sample-note\r\n"
-        "title: Sample note\r\n"
+        "title: On\r\n"
         "version: 1.0.0\r\n"
         "contentType: markdown\r\n"
         "publishing:\r\n"
@@ -62,8 +62,17 @@ def test_parse_markdown_with_frontmatter_and_body() -> None:
     assert parsed.has_frontmatter is True
     assert parsed.frontmatter is not None
     assert parsed.frontmatter["slug"] == "sample-note"
+    # YAML 1.2: plain "On" stays string, not boolean True
+    assert parsed.frontmatter["title"] == "On"
+    assert isinstance(parsed.frontmatter["title"], str)
     assert parsed.frontmatter["publishing"]["lastUpdated"] == "2026-12-12"
     assert parsed.body.startswith("\r\n# Heading")
+
+
+def test_parse_markdown_rejects_cyclic_yaml_alias() -> None:
+    cyclic = "---\na: &self\n  - *self\n---\nBody\n"
+    with pytest.raises(ValueError, match="cyclic"):
+        parse_markdown(cyclic)
 
 
 def test_parse_markdown_without_frontmatter() -> None:
@@ -114,7 +123,7 @@ def test_validate_data_fabric_weave_loom_thread() -> None:
     assert not validate_data(bad_type, "thread").valid
 
 
-def test_validate_data_catalogue_links_and_cycles() -> None:
+def test_validate_data_catalogue_links_cycles_and_aliases() -> None:
     valid_cat = {
         "id": "demo-catalogue",
         "title": "Demo Catalogue",
@@ -155,18 +164,20 @@ def test_validate_data_catalogue_links_and_cycles() -> None:
             }
         ],
     }
-    res = validate_data(cyclic_cat, "catalogue")
-    assert not res.valid
-    messages = [str(err) for err in res.errors]
-    assert any("makes a circle" in msg for msg in messages)
-    assert any("must be one of the entry's subjects" in msg for msg in messages)
-    assert any("names an entry the catalogue does not list" in msg for msg in messages)
+    # Verify schema name aliases also trigger catalogue semantic link checks
+    for alias in ("catalogue", "catalogue.schema.json", " catalogue.schema.yaml "):
+        res = validate_data(cyclic_cat, alias)
+        assert not res.valid
+        messages = [str(err) for err in res.errors]
+        assert any("makes a circle" in msg for msg in messages)
+        assert any("must be one of the entry's subjects" in msg for msg in messages)
+        assert any("names an entry the catalogue does not list" in msg for msg in messages)
 
 
-def test_validate_data_blocks_index_datetime() -> None:
-    valid_index = {
+def test_validate_data_blocks_index_datetime_strictness() -> None:
+    base_index = {
         "version": "1.0.0",
-        "generatedAt": "2026-12-12T00:00:00Z",
+        "generatedAt": "2026-12-12T00:00:00.5Z",
         "stats": {
             "totalThreads": 1,
             "totalBlocks": 1,
@@ -176,9 +187,12 @@ def test_validate_data_blocks_index_datetime() -> None:
         },
         "threads": {},
     }
-    assert validate_data(valid_index, "blocks-index").valid
+    assert validate_data(base_index, "blocks-index").valid
 
-    invalid_index = {**valid_index, "generatedAt": "not-a-timestamp"}
+    bad_offset = {**base_index, "generatedAt": "2026-12-12T00:00:00+00:60"}
+    assert not validate_data(bad_offset, "blocks-index").valid
+
+    invalid_index = {**base_index, "generatedAt": "not-a-timestamp"}
     res = validate_data(invalid_index, "blocks-index")
     assert not res.valid
     assert any(issue.path == "/generatedAt" for issue in res.errors)
@@ -191,16 +205,71 @@ def test_validate_repo_templates() -> None:
         assert all(r.valid for r in results), [(r.file, r.errors) for r in results if not r.valid]
 
 
-def test_validate_directory_detects_duplicate_thread_ids(tmp_path: Path) -> None:
+def test_validate_directory_detects_case_insensitive_duplicate_thread_ids(tmp_path: Path) -> None:
     assert main(["init", str(tmp_path), "--kind", "notes"]) == 0
     first_note = tmp_path / "weaves/notes/getting-started/first-note.md"
+    content = first_note.read_text(encoding="utf-8")
+    # Flip UUID to uppercase on second note
+    lines = []
+    for line in content.splitlines():
+        if line.startswith("id: "):
+            lines.append("id: " + line[4:].upper())
+        else:
+            lines.append(line)
     second_note = tmp_path / "weaves/notes/getting-started/second-note.md"
-    second_note.write_text(first_note.read_text(encoding="utf-8"), encoding="utf-8")
+    second_note.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     results = validate_directory(tmp_path)
     invalid = [r for r in results if not r.valid]
     assert len(invalid) == 1
     assert any("already the id of" in err.message for err in invalid[0].errors)
+
+
+def test_validate_directory_catalogue_weave_mismatch_and_bad_utf8(tmp_path: Path) -> None:
+    assert main(["init", str(tmp_path), "--kind", "course"]) == 0
+    (tmp_path / "catalogue.yaml").write_text(
+        "id: demo\n"
+        "title: Demo\n"
+        "subjects:\n"
+        "  - id: cs\n"
+        "    title: CS\n"
+        "    broader: []\n"
+        "entries:\n"
+        "  - slug: missing-weave\n"
+        "    subjects: [cs]\n"
+        "    home: cs\n"
+        "    requires: []\n",
+        encoding="utf-8",
+    )
+    results = validate_directory(tmp_path)
+    cat_results = [r for r in results if r.schema == "catalogue"]
+    assert len(cat_results) == 1
+    assert not cat_results[0].valid
+    msgs = [e.message for e in cat_results[0].errors]
+    assert any("not found under weaves/" in m for m in msgs)
+    assert any("omits weave present under weaves/" in m for m in msgs)
+
+    # Invalid UTF-8 file does not crash validate_directory
+    bad_utf8 = tmp_path / "weaves/my-course/first-unit/bad-encoding.md"
+    bad_utf8.write_bytes(b"\xff\xfeinvalid")
+    results_after = validate_directory(tmp_path)
+    bad_res = [r for r in results_after if r.file == str(bad_utf8)]
+    assert len(bad_res) == 1
+    assert not bad_res[0].valid
+
+
+def test_cli_init_accepts_fresh_git_repo_and_blocks_symlink_escape(tmp_path: Path) -> None:
+    git_repo = tmp_path / "fresh-git"
+    (git_repo / ".git").mkdir(parents=True)
+    assert main(["init", str(git_repo), "--kind", "notes"]) == 0
+    assert (git_repo / "fabric.yaml").exists()
+
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    escape_dir = tmp_path / "escape"
+    escape_dir.mkdir()
+    os.symlink(outside, escape_dir / "weaves")
+    assert main(["init", str(escape_dir), "--kind", "notes", "--force"]) == 1
 
 
 def test_cli_version_schemas_init_and_check(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -239,9 +308,15 @@ def test_cli_version_schemas_init_and_check(tmp_path: Path, capsys: pytest.Captu
     capsys.readouterr()
 
 
-def test_validate_file_bad_json(tmp_path: Path) -> None:
+def test_validate_file_bad_json_and_nan(tmp_path: Path) -> None:
     bad_json = tmp_path / "blocks-index.json"
     bad_json.write_text("{not valid json", encoding="utf-8")
     res = validate_file(bad_json)
     assert not res.valid
     assert any("cannot be read as JSON" in err.message for err in res.errors)
+
+    nan_json = tmp_path / "blocks-index.json"
+    nan_json.write_text('{"version":"1.0.0","extra":NaN}', encoding="utf-8")
+    res_nan = validate_file(nan_json)
+    assert not res_nan.valid
+    assert any("cannot be read as JSON" in err.message for err in res_nan.errors)

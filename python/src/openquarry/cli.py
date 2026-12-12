@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 import uuid
 from pathlib import Path
@@ -97,29 +98,60 @@ def _cmd_schemas() -> int:
     return 0
 
 
+def _ensure_safe_within(root_resolved: Path, target_path: Path) -> None:
+    """Reject any symlink component or resolved path escaping root_resolved."""
+    current = root_resolved
+    rel_parts = target_path.relative_to(root_resolved).parts
+    for part in rel_parts:
+        current = current / part
+        if current.is_symlink():
+            raise ValueError(f"refusing to write through symlink: {current}")
+    resolved = target_path.resolve()
+    try:
+        resolved.relative_to(root_resolved)
+    except ValueError as exc:
+        raise ValueError(f"refusing to write outside target directory: {target_path}") from exc
+
+
 def _cmd_init(target: Path, kind: str, force: bool) -> int:
     if target.exists() and not target.is_dir():
         print(f"openquarry init: {target} exists and is not a directory", file=sys.stderr)
         return 1
 
-    if target.exists() and any(target.iterdir()) and not force:
-        print(
-            f"openquarry init: {target} is not empty (pass --force to add missing files)",
-            file=sys.stderr,
-        )
-        return 1
+    if target.exists():
+        non_git_entries = [entry for entry in target.iterdir() if entry.name != ".git"]
+        if non_git_entries and not force:
+            print(
+                f"openquarry init: {target} is not empty (pass --force to add missing files)",
+                file=sys.stderr,
+            )
+            return 1
 
     thread_id = str(uuid.uuid4())
     files = _render_course_files(thread_id) if kind == "course" else _render_notes_files(thread_id)
 
     target.mkdir(parents=True, exist_ok=True)
+    root_resolved = target.resolve()
+
     created: list[str] = []
     for rel_path, content in files.items():
-        full_path = target / rel_path
-        if full_path.exists():
-            continue
+        full_path = root_resolved / rel_path
+        try:
+            _ensure_safe_within(root_resolved, full_path)
+        except ValueError as exc:
+            print(f"openquarry init: {exc}", file=sys.stderr)
+            return 1
+
         full_path.parent.mkdir(parents=True, exist_ok=True)
-        full_path.write_text(content, encoding="utf-8")
+        flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
+        if hasattr(os, "O_NOFOLLOW"):
+            flags |= os.O_NOFOLLOW
+        try:
+            fd = os.open(full_path, flags, 0o644)
+        except FileExistsError:
+            continue
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(content)
         created.append(rel_path)
 
     for rel_path in created:
@@ -151,11 +183,15 @@ def _print_results(results: list[ValidationResult], root: Path) -> int:
         label = _display_path(result.file, root)
         if result.valid:
             print(f"ok {label}")
+            for warning in result.warnings:
+                print(f"  warning: {warning}")
         else:
             invalid += 1
             print(f"not ok {label}")
             for issue in result.errors:
                 print(f"  {issue}")
+            for warning in result.warnings:
+                print(f"  warning: {warning}")
 
     total = len(results)
     if invalid > 0:

@@ -11,7 +11,8 @@ from typing import Any
 _SCHEMA_SUFFIX = ".schema.json"
 
 
-def _normalize_name(name: str) -> str:
+def normalize_schema_name(name: str) -> str:
+    """Normalize a schema name or filename alias to its canonical stem."""
     cleaned = name.strip()
     for suffix in (".schema.json", ".schema.yaml", ".json", ".yaml"):
         if cleaned.endswith(suffix):
@@ -22,7 +23,7 @@ def _normalize_name(name: str) -> str:
 
 @lru_cache(maxsize=1)
 def _schema_index() -> dict[str, dict[str, Any]]:
-    package_dir = resources.files("openquarry.schemas")
+    package_dir = resources.files(__name__)
     loaded: dict[str, dict[str, Any]] = {}
     for entry in package_dir.iterdir():
         if entry.name.endswith(_SCHEMA_SUFFIX):
@@ -42,9 +43,12 @@ def load_schema(name: str) -> dict[str, Any]:
     Accepts bare names (for example ``"thread"`` or ``"blocks-index"``) as well
     as filenames with ``.schema.json`` or ``.schema.yaml`` suffixes.
     """
-    key = _normalize_name(name)
+    key = normalize_schema_name(name)
     schemas = _schema_index()
     if key not in schemas:
         available = ", ".join(sorted(schemas.keys()))
         raise KeyError(f"Unknown OpenQuarry schema {name!r}. Available schemas: {available}")
     return copy.deepcopy(schemas[key])
+
+
+__all__ = ["list_schemas", "load_schema", "normalize_schema_name"]
