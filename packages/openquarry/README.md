@@ -67,7 +67,7 @@ contentType: markdown
 - `--in` names the folder to write into; the default is the current folder. The folder must be inside the project's `weaves/` folder, the one beside its `fabric.yaml` or `catalogue.yaml`, because that is where `check` looks for notes and lessons. Every folder on the way down from `weaves/` must be one `check` reads: a real folder, not a link, whose name does not start with a dot and is not `node_modules`.
 - A file that already exists is left as it is.
 
-`new` writes no `license` or `publishing` key. Your notes and lessons are yours: state their licence yourself in `publishing.license`.
+`new` writes no `license` or `publishing` key. State the licence of your notes and lessons yourself in `publishing.license`.
 
 #### Add a course
 
