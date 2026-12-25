@@ -108,7 +108,7 @@ for (let round = 0; round < 3 && problems(reply).length > 0; round++) {
 if (problems(reply).length > 0) throw new Error(problems(reply).join('\n'))
 ```
 
-`lessonPrompt` and `ask` are yours to write. The first builds the prompt, and the second calls the model you use.
+You write `lessonPrompt` and `ask`. The first builds the prompt, and the second calls the model you use.
 
 A reply the validator refuses:
 
