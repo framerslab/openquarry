@@ -142,7 +142,7 @@ jobs:
         with:
           name: site
           path: dist-site/
-          retention-days: 30
+          retention-days: 7
 
       - name: Browser checks and screenshots (CI only)
         run: |
@@ -156,6 +156,7 @@ jobs:
         with:
           name: site-screenshots
           path: site-screenshots/
+          retention-days: 3
           if-no-files-found: ignore
 
   python:
@@ -267,8 +268,10 @@ jobs:
 
       - name: Keep live screenshots
         if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: live-site-screenshots
           path: live-site-screenshots/
+          retention-days: 3
           if-no-files-found: ignore
